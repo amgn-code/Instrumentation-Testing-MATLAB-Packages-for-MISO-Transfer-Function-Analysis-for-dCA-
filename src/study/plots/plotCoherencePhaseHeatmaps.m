@@ -1,15 +1,15 @@
-function fig = plotCoherencePhaseHeatmaps(sweepResults, metric)
+function fig = plotCoherencePhaseHeatmaps(heatmapSummary, metric)
     % plotCoherencePhaseHeatmaps Median absolute errors over target MAP–CO2 input coherence and phase.
     arguments
-        sweepResults table
+        heatmapSummary table
         metric (1,1) string {mustBeMember(metric, ["gain", "phase"])}
     end
 
     if metric == "gain"
-        column = "GainError";
+        column = "GainError_medianAbsolute";
         unit = "Relative gain error";
     else
-        column = "PhaseErrorDeg";
+        column = "PhaseErrorDeg_medianAbsolute";
         unit = "Phase error (deg)";
     end
 
@@ -19,20 +19,21 @@ function fig = plotCoherencePhaseHeatmaps(sweepResults, metric)
     pathways = ["mapCbv", "co2Cbv"];
     pathwayLabels = ["MAP → CBV", "CO_2 → CBV"];
     methods = ["SISO", "MISO"];
-    coherenceLevels = unique(sweepResults.TargetCoherence);
-    phaseLevels = unique(sweepResults.TargetPhaseDeg);
+    coherenceLevels = unique(heatmapSummary.TargetCoherence);
+    phaseLevels = unique(heatmapSummary.TargetPhaseDeg);
     maps = NaN(numel(phaseLevels), numel(coherenceLevels), 2, 2);
 
     for methodIndex = 1:2
         for pathwayIndex = 1:2
             for coherenceIndex = 1:numel(coherenceLevels)
                 for phaseIndex = 1:numel(phaseLevels)
-                    rows = sweepResults.Method == methods(methodIndex) ...
-                        & sweepResults.Pathway == pathways(pathwayIndex) ...
-                        & sweepResults.TargetCoherence == coherenceLevels(coherenceIndex) ...
-                        & sweepResults.TargetPhaseDeg == phaseLevels(phaseIndex);
-                    values = abs(sweepResults.(column)(rows));
-                    maps(phaseIndex, coherenceIndex, methodIndex, pathwayIndex) = median(values, "omitnan");
+                    rows = heatmapSummary.Method == methods(methodIndex) ...
+                        & heatmapSummary.Pathway == pathways(pathwayIndex) ...
+                        & heatmapSummary.TargetCoherence == coherenceLevels(coherenceIndex) ...
+                        & heatmapSummary.TargetPhaseDeg == phaseLevels(phaseIndex);
+                    if any(rows)
+                        maps(phaseIndex, coherenceIndex, methodIndex, pathwayIndex) = heatmapSummary.(column)(rows);
+                    end
                 end
             end
         end
