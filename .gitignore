@@ -1,0 +1,14 @@
+# Keep this checkout public with only the files needed for the notebook.
+/*
+!/.gitignore
+!/README.md
+!/main.ipynb
+!/src/
+!/figures/
+
+# Track MATLAB source under src and the diagram rendered by main.ipynb.
+/src/**/*
+!/src/**/
+!/src/**/*.m
+/figures/*
+!/figures/shared-private-waveform-flow.drawio.png
