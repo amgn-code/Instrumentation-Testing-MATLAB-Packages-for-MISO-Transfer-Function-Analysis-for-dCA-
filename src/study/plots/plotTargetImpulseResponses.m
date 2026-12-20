@@ -1,5 +1,5 @@
 function fig = plotTargetImpulseResponses(targetImpulse, timeLimitsSeconds, bandHz)
-    % plotTargetImpulseResponses Band-limited impulse responses of the fitted target.
+    % plotTargetImpulseResponses Band-limited impulse responses of the analytical target.
     arguments
         targetImpulse (1,1) struct
         timeLimitsSeconds (1,2) double

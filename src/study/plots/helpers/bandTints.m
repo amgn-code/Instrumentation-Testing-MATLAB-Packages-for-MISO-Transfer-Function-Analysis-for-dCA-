@@ -8,7 +8,12 @@ function bandTints(ax, edgesHz, names, yLimits)
 
     wasHeld = ishold(ax);
     hold(ax, "on");
-    tints = bandColors();
+    tints = [
+        230 241 251;       % VVLF
+        234 243 222;       % VLF
+        250 238 218;       % LF
+        251 234 240        % HF
+    ] / 255;
     bandCount = numel(names);
     tintHandles = gobjects(bandCount, 1);
 

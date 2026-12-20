@@ -18,7 +18,7 @@ function impulse = impulseResponse(oneSidedResponse, fs, fftLength, bandHz)
         "TFA:ImpulseGrid", "Pass the full DC-to-Nyquist TF and its original FFT length.");
 
     frequencyHz = (0:floor(fftLength/2))'*fs/fftLength;
-    retained = frequencyHz >= bandHz(1) & frequencyHz <= bandHz(2);
+    retained = frequencyHz >= bandHz(1) & frequencyHz < bandHz(2);
     positive = complex(zeros(size(oneSidedResponse)));
     positive(retained) = oneSidedResponse(retained);
 

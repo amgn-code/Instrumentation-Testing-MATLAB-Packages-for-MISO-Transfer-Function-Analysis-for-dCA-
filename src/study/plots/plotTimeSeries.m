@@ -10,6 +10,14 @@ function fig = plotTimeSeries(subjectData, subjectName)
     recording = subjectData.timeseries;
     elapsed = recording.time - recording.time(1);
     values = [recording.map, recording.co2, recording.cbv];
-    drawTimeSeries(layout, elapsed, values, ["MAP", "CO_2", "CBV"], ...
-        ["Change (mmHg)", "Change (mmHg)", "CBv change (%)"], "Elapsed time (s)");
+    labels = ["MAP", "CO_2", "CBV"];
+    units = ["Change (mmHg)", "Change (mmHg)", "CBv change (%)"];
+    colors = signalColors();
+    for panel = 1:numel(labels)
+        ax = nexttile(layout, panel);
+        plot(ax, elapsed, values(:, panel), Color=colors(panel, :), LineWidth=1.1);
+        title(ax, labels(panel));
+        formatAxes(ax, "Elapsed time (s)", units(panel));
+        xlim(ax, [elapsed(1) elapsed(end)]);
+    end
 end
