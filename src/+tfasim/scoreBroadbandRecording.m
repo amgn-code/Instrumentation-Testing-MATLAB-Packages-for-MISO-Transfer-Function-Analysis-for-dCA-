@@ -1,4 +1,4 @@
-function score = scoreBroadbandRecording(recording, analysis, fs, smoothingKernel, bandEdgesHz, keepImpulse)
+function score = scoreBroadbandRecording(recording, analysis, fs, smoothingKernel, bandEdgesHz, isPrimary)
     % Compare both pathways and estimators on one shared Welch grid.
     crop = recording(1:analysis.recordSamples, :);
     crop = crop - mean(crop, 1);
@@ -32,7 +32,13 @@ function score = scoreBroadbandRecording(recording, analysis, fs, smoothingKerne
         score.bandPhaseError(bandIndex, :, :) = mean(phaseError(bins, :, :), 1, "omitnan");
     end
 
-    if keepImpulse
+    if isPrimary
+        coherences = tfa.outputCoherences(spectra, eps, miso);
+        % Columns: ordinary and partial MAP, ordinary and partial CO2, multiple.
+        outputCoherence = [coherences.ordinaryMap, coherences.partialMap, ...
+            coherences.ordinaryCo2, coherences.partialCo2, coherences.multiple];
+        score.outputCoherence = outputCoherence(analysis.keep, :);
+
         windowSamples = numel(analysis.window);
         impulseBandHz = bandEdgesHz([1 end]).';
         score.impulse = NaN(windowSamples, 2, 2);

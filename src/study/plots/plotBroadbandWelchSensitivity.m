@@ -1,41 +1,48 @@
-function figureHandle = plotBroadbandWelchSensitivity(results, settings, referenceConditionId, bandNames)
-    % Show changes in finite-record MAE with recording length and window duration.
+function figures = plotBroadbandWelchSensitivity(results, settings, referenceConditionId, bandNames)
+    % Each column holds one window duration; the x-axis varies recording duration.
     reference = results(referenceConditionId);
-    figureHandle = figure("Color", "w", "Name", "Welch sensitivity", "Position", [100 100 1260 800]);
-    layout = tiledlayout(2, 2, TileSpacing="compact");
+    windowDurations = unique(settings.WindowSeconds);
     methods = ["SISO", "MISO"];
     paths = ["MAP to CBv", "EtCO₂ to CBv"];
     metricNames = ["Gain MAE (% CBv/mmHg)", "Phase MAE (degrees)"];
+    figureNames = ["welchGainSensitivity", "welchPhaseSensitivity"];
     errors = {reference.welchGainMAE, reference.welchPhaseMAE};
-    conditionLabels = compose("%g s / %d", settings.WindowSeconds, settings.WindowCount);
-    conditionLabels(1) = "128 s / 3 (primary)";
     colors = lines(numel(bandNames));
-    for pathway = 1:2
-        for metric = 1:2
-            axisHandle = nexttile(layout);
-            hold(axisHandle, "on");
-            values = errors{metric};
-            for band = 1:numel(bandNames)
-                for method = 1:2
-                    style = "-o";
-                    if method == 2
-                        style = "--s";
+
+    for metric = 1:2
+        [fig, layout] = newFigure("Welch sensitivity", metricNames(metric), 2, numel(windowDurations));
+        subtitle(layout, "Shared coupling reference; x-axis labels give recording duration and complete window count");
+        values = errors{metric};
+        for pathway = 1:2
+            % Use one vertical scale across the three window lengths for a fair visual comparison.
+            maximumError = max(values(:, pathway, :, :), [], "all", "omitnan");
+            for windowIndex = 1:numel(windowDurations)
+                windowSeconds = windowDurations(windowIndex);
+                rows = find(settings.WindowSeconds == windowSeconds);
+                [durations, order] = sort(settings.RecordSeconds(rows));
+                rows = rows(order);
+                ax = nexttile(layout, (pathway - 1) * numel(windowDurations) + windowIndex);
+                hold(ax, "on");
+                for band = 1:numel(bandNames)
+                    for method = 1:2
+                        style = "-o";
+                        if method == 2
+                            style = "--s";
+                        end
+                        bandError = reshape(values(band, pathway, method, rows), [], 1);
+                        plot(ax, durations, bandError, style, Color=colors(band, :), ...
+                            DisplayName=bandNames(band) + " " + methods(method));
                     end
-                    plot(axisHandle, 1:height(settings), reshape(values(band, pathway, method, :), [], 1), ...
-                        style, Color=colors(band, :), DisplayName=bandNames(band) + " " + methods(method));
                 end
-            end
-            title(axisHandle, paths(pathway));
-            ylabel(axisHandle, metricNames(metric));
-            xticks(axisHandle, 1:height(settings));
-            xticklabels(axisHandle, conditionLabels);
-            xtickangle(axisHandle, 25);
-            xlabel(axisHandle, "Welch window duration / window count");
-            grid(axisHandle, "on");
-            if pathway == 1 && metric == 2
-                legend(axisHandle, Location="bestoutside");
+                title(ax, paths(pathway) + " — " + windowSeconds + " s windows");
+                formatAxes(ax, "Recording duration (s) / windows", metricNames(metric));
+                ylim(ax, [0 max(eps, 1.05 * maximumError)]);
+                xticks(ax, durations);
+                xticklabels(ax, compose("%g / %d", durations, settings.WindowCount(rows)));
             end
         end
+        sharedLegend = legend(ax, Orientation="horizontal");
+        sharedLegend.Layout.Tile = "south";
+        figures.(figureNames(metric)) = fig;
     end
-    title(layout, "Welch sensitivity at the shared coupling reference");
 end

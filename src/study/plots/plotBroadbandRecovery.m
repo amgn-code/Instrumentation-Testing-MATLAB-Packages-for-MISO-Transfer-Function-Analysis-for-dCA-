@@ -30,6 +30,7 @@ function figures = plotBroadbandRecovery(results, couplingSweep, referenceCondit
     figures.referenceResponse = plotReferenceResponses(reference, target, bandNames, bandEdgesHz);
     figures.referenceImpulse = plotReferenceImpulse(reference.impulse);
     figures.powerSpectra = plotPowerComparison(reference, participantPsd, bandEdgesHz);
+    figures.outputCoherence = plotReferenceCoherence(reference, bandEdgesHz);
 end
 
 function fig = plotFrequencyErrors(results, sweep, reference, bandNames, bandEdgesHz)
@@ -275,6 +276,42 @@ function fig = plotPowerComparison(reference, participantPsd, bandEdgesHz)
         title(ax, signalLabels(signalIndex), Interpreter="tex");
         formatAxes(ax, "Frequency (Hz)", units(signalIndex));
         xlim(ax, bandEdgesHz([1 end]).');
+        legend(ax, Location="best");
+    end
+end
+
+function fig = plotReferenceCoherence(reference, bandEdgesHz)
+    [fig, layout] = newFigure("Shared reference condition", "Output coherence", 1, 3);
+    subtitle(layout, "Median and interquartile range across realizations");
+    frequencyHz = reference.frequencyHz;
+    coherence = reference.outputCoherence;
+    pathwayLabels = ["MAP to CBV", "EtCO_2 to CBV", "Both inputs to CBV"];
+    colors = modelColors();
+    coherenceLabels = ["Ordinary", "Partial", "Multiple"];
+
+    for panel = 1:3
+        ax = nexttile(layout);
+        hold(ax, "on");
+        if panel < 3
+            columns = 2 * panel - 1:2 * panel;
+            labels = coherenceLabels(1:2);
+            lineColors = colors;
+        else
+            columns = 5;
+            labels = coherenceLabels(3);
+            lineColors = [0.15 0.15 0.15];
+        end
+        for lineIndex = 1:numel(columns)
+            column = columns(lineIndex);
+            color = lineColors(lineIndex, :);
+            shadeBounds(ax, frequencyHz, coherence.q1(:, column), coherence.q3(:, column), color);
+            plot(ax, frequencyHz, coherence.median(:, column), Color=color, ...
+                LineWidth=1.5, DisplayName=labels(lineIndex));
+        end
+        title(ax, pathwayLabels(panel), Interpreter="tex");
+        formatAxes(ax, "Frequency (Hz)", "Coherence");
+        xlim(ax, bandEdgesHz([1 end]).');
+        ylim(ax, [0 1]);
         legend(ax, Location="best");
     end
 end

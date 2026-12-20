@@ -26,10 +26,10 @@ The notebook follows the study in five parts.
 1. **Participant reference.** Estimate MAP, EtCO₂ and CBv power, and summarize MAP–EtCO₂ coherence and circular phase by frequency band.
 2. **Transfer functions.** Compare empirical SISO and MISO responses, then derive the separate analytical targets from Peng's equations and Payne's parameters.
 3. **Broadband synthesis and calibration.** Use the participant-median input spectra and Deodatis's staggered frequency grids to generate 2,048-second inputs. An input-only pilot interpolates the nominal coherence values expected to approach the measured targets. Four sweeps each vary coupling in one band at a time. The five-by-five grids use the observed quartiles and median, and identical prescribed settings share a condition.
-4. **Recovery.** Generate CBv by filtering the two inputs through their analytical pathways and summing them. Score SISO and MISO on the same 300-second crop of each realization using 128-second Hann windows, 50% overlap and triangular spectral smoothing. Compare gain and circular phase at the same 44 Welch bins in 0.005–0.350 Hz. Reconstruct and score band-limited impulse responses on a shared lag grid. Longer crops of those same realizations support the Welch sensitivity analysis.
+4. **Recovery.** Generate CBv by filtering the two inputs through their analytical pathways and summing them. Score SISO and MISO on the same 300-second crop of each realization using 128-second Hann windows, 50% overlap and triangular spectral smoothing. Compare gain and circular phase at the same 44 Welch bins in 0.005–0.350 Hz. Reconstruct and score band-limited impulse responses on a shared lag grid. Compare 300, 600 and 1,024 s crops of those same realizations with 64, 128 and 256 s Welch windows. The shared reference also reports ordinary, partial and multiple output coherence.
 5. **Results.** Inspect the condition heatmaps, frequency-resolved recovery, representative responses, and simulated and participant power spectra.
 
-`trialsPerCondition` in Part III defaults to the provisional count of 800 for each distinct condition. Lower it for a quick run. The complete sweep takes longer than a notebook check because each realization is scored under several Welch settings.
+`trialsPerCondition` in Part III is saved at 3 for a quick run. Set it to the planned count of 800 for the production analysis. The complete sweep takes longer than a notebook check because each realization is scored under several Welch settings.
 
 ### Resume or extend a run
 

@@ -44,6 +44,7 @@ function summary = summarizeBroadbandCondition(data, trialCount, frequencyHz, ba
     summary.impulseMAE = mean(data.impulseError(:, :, trials), 3, "omitnan");
     summary.impulse = [];
     summary.psd = [];
+    summary.outputCoherence = [];
     summary.frequencyGainMedian = [];
     summary.frequencyGainQ1 = [];
     summary.frequencyGainQ3 = [];
@@ -62,6 +63,10 @@ function summary = summarizeBroadbandCondition(data, trialCount, frequencyHz, ba
         summary.impulse = struct("lagSeconds", lagSeconds, "target", targetImpulse, ...
             "median", impulseMedian, "q1", impulseQ1, "q3", impulseQ3, "mae", impulseMAE);
         summary.psd = median(data.psd(:, :, trials), 3, "omitnan");
+        coherence = data.outputCoherence(:, :, trials);
+        coherence(~isfinite(coherence)) = NaN;
+        summary.outputCoherence = struct("median", median(coherence, 3, "omitnan"), ...
+            "q1", prctile(coherence, 25, 3), "q3", prctile(coherence, 75, 3));
     end
 end
 

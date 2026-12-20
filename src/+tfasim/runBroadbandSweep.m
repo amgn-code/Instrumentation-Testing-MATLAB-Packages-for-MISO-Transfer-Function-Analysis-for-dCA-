@@ -85,6 +85,7 @@ function results = runBroadbandSweep(simulation, target, couplingConditions, set
                             data.phaseDeg(:, :, :, trial) = score.phaseDeg;
                             data.impulse(:, :, :, trial) = score.impulse;
                             data.psd(:, :, trial) = score.psd;
+                            data.outputCoherence(:, :, trial) = score.outputCoherence;
                         end
                     end
                 end
@@ -123,6 +124,7 @@ function data = extendArrays(data, trialCount, binCount, bandCount, settingCount
         data.phaseDeg(binCount, 2, 2, trialCount) = NaN;
         data.impulse(windowSamples, 2, 2, trialCount) = NaN;
         data.psd(binCount, 3, trialCount) = NaN;
+        data.outputCoherence(binCount, 5, trialCount) = NaN;
     end
 end
 
